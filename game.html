@@ -1,0 +1,903 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <link rel="icon" href="data:," />
+    <title>WORD FORGE — Melt Letters. Forge Words.</title>
+    <style>
+      :root{
+        --bg:#0d0603;
+        --bg2:#170b04;
+        --panel:#1f1107;
+        --panel2:#291708;
+        --line:#4a2a10;
+        --ink:#f7e8d5;
+        --muted:#c9a37e;
+        --dim:#8f6b4a;
+        --ember:#ff6a00;
+        --flame:#ff8a1e;
+        --gold:#ffc233;
+        --gold2:#ffe38a;
+        --red:#ff3b1f;
+        --good:#7ee081;
+        --tile:#2e1a0b;
+        --tile-edge:#6b3d16;
+      }
+      *{ box-sizing:border-box; }
+      html,body{ margin:0; padding:0; }
+      body{
+        background:
+          radial-gradient(900px 500px at 50% 115%, rgba(255,106,0,.28), transparent 60%),
+          radial-gradient(700px 400px at 85% -10%, rgba(255,194,51,.10), transparent 55%),
+          linear-gradient(180deg, var(--bg2), var(--bg));
+        color:var(--ink);
+        font-family:"Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+        min-height:100vh;
+        -webkit-tap-highlight-color: transparent;
+      }
+      button{ font-family:inherit; cursor:pointer; min-height:44px; }
+      .wrap{ max-width:1020px; margin:0 auto; padding:14px 14px 40px; }
+
+      /* ---------- Header ---------- */
+      header{ text-align:center; padding:10px 0 4px; }
+      .logo{
+        font-family:"Arial Black", Impact, "Segoe UI", sans-serif;
+        font-size:clamp(34px, 7vw, 56px);
+        letter-spacing:.06em; line-height:1; margin:0;
+        color:var(--gold2);
+        text-shadow:0 0 18px rgba(255,138,30,.55), 0 3px 0 #7a2d00, 0 6px 22px rgba(0,0,0,.6);
+      }
+      .logo .fl{ color:var(--flame); }
+      .tagline{ margin:6px 0 0; color:var(--muted); font-size:14px; letter-spacing:.14em; text-transform:uppercase; }
+      .tagline b{ color:var(--gold); font-weight:700; }
+
+      /* ---------- HUD ---------- */
+      .hud{
+        display:grid; grid-template-columns:repeat(4, 1fr); gap:8px; margin:16px 0 10px;
+      }
+      .stat{
+        background:linear-gradient(180deg, var(--panel2), var(--panel));
+        border:1px solid var(--line); border-radius:10px;
+        padding:8px 6px 7px; text-align:center;
+      }
+      .stat .k{ font-size:10px; letter-spacing:.18em; color:var(--dim); text-transform:uppercase; }
+      .stat .v{ font-size:clamp(20px, 4.6vw, 30px); font-weight:800; line-height:1.15; font-variant-numeric:tabular-nums; }
+      .stat .v.gold{ color:var(--gold); }
+      .stat .v.hot{ color:var(--flame); }
+      .stat .v.danger{ color:var(--red); animation:pulse .5s infinite alternate; }
+      @keyframes pulse{ from{ transform:scale(1);} to{ transform:scale(1.08);} }
+
+      /* ---------- Layout ---------- */
+      .layout{ display:grid; grid-template-columns:1fr 280px; gap:12px; align-items:start; }
+      @media (max-width:820px){ .layout{ grid-template-columns:1fr; } }
+
+      .card{
+        background:linear-gradient(180deg, rgba(41,23,8,.92), rgba(24,12,4,.96));
+        border:1px solid var(--line); border-radius:14px; padding:14px;
+        box-shadow:0 10px 30px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,194,51,.08);
+      }
+
+      /* ---------- Furnace ---------- */
+      .furnace-head{ display:flex; justify-content:space-between; align-items:baseline; gap:8px; flex-wrap:wrap; }
+      .furnace-head .fname{ font-weight:800; letter-spacing:.16em; font-size:13px; color:var(--muted); text-transform:uppercase; }
+      .furnace-head .fstatus{ font-weight:900; letter-spacing:.1em; font-size:15px; color:var(--flame); }
+      .furnace-head .fstatus.molten{ color:var(--gold2); text-shadow:0 0 12px rgba(255,194,51,.8); }
+      .firebox{
+        position:relative; height:92px; margin:10px 0 8px; border-radius:10px; overflow:hidden;
+        background:radial-gradient(120% 130% at 50% 110%, #3a1503 0%, #1c0a02 55%, #0d0501 100%);
+        border:1px solid #572a0d;
+      }
+      .fire{
+        position:absolute; left:0; right:0; bottom:-12px; height:110%;
+        background:
+          radial-gradient(38% 62% at 22% 100%, rgba(255,59,31,.95), transparent 70%),
+          radial-gradient(44% 74% at 50% 100%, rgba(255,138,30,.95), transparent 70%),
+          radial-gradient(38% 62% at 78% 100%, rgba(255,80,10,.9), transparent 70%),
+          radial-gradient(26% 46% at 50% 100%, rgba(255,227,138,.95), transparent 70%);
+        transform-origin:50% 100%;
+        transition:opacity .3s, transform .3s;
+        animation:flick .55s ease-in-out infinite alternate;
+      }
+      @keyframes flick{ from{ transform:scaleY(.96) skewX(-1deg);} to{ transform:scaleY(1.05) skewX(1.4deg);} }
+      .coals{
+        position:absolute; left:0; right:0; bottom:0; height:16px;
+        background:radial-gradient(10px 8px at 12% 60%, #ffb03a, transparent 70%),
+                   radial-gradient(12px 9px at 34% 40%, #ff7a1e, transparent 70%),
+                   radial-gradient(10px 8px at 55% 65%, #ffc233, transparent 70%),
+                   radial-gradient(12px 9px at 76% 45%, #ff8a1e, transparent 70%),
+                   radial-gradient(9px 7px at 92% 60%, #ff6a00, transparent 70%),
+                   linear-gradient(180deg, transparent, rgba(0,0,0,.55));
+      }
+      .tempbar{
+        height:18px; border-radius:9px; background:#120802; border:1px solid #572a0d; overflow:hidden; position:relative;
+      }
+      .tempfill{
+        height:100%; width:30%;
+        background:linear-gradient(90deg, #a82e04, var(--ember) 45%, var(--flame) 70%, var(--gold) 92%, #fff3c4);
+        transition:width .25s ease;
+        box-shadow:0 0 14px rgba(255,138,30,.65);
+      }
+      .tempmarks{ display:flex; justify-content:space-between; font-size:10px; color:var(--dim); margin-top:4px; letter-spacing:.06em; }
+      .tempmarks .m60{ color:#caa25e; } .tempmarks .m85{ color:var(--gold); font-weight:700; }
+      .badges{ display:flex; gap:6px; flex-wrap:wrap; margin-top:8px; min-height:26px; }
+      .badge{
+        font-size:11px; font-weight:800; letter-spacing:.08em; padding:5px 9px; border-radius:999px;
+        border:1px solid var(--line); color:var(--dim); background:rgba(0,0,0,.25);
+      }
+      .badge.on-gold{ color:#231300; background:linear-gradient(180deg, var(--gold2), var(--gold)); border-color:#a87400; box-shadow:0 0 12px rgba(255,194,51,.55); }
+      .badge.on-wild{ color:#fff; background:linear-gradient(180deg, #b04dff, #7a1fd0); border-color:#d9a5ff; box-shadow:0 0 12px rgba(176,77,255,.6); }
+      .badge.on-gem{ color:#06251c; background:linear-gradient(180deg, #9df5d8, #2fd69a); border-color:#0f7a58; }
+
+      /* ---------- Current word (the anvil) ---------- */
+      .anvil-label{ margin:14px 0 6px; font-size:11px; letter-spacing:.18em; color:var(--dim); text-transform:uppercase; display:flex; justify-content:space-between; }
+      .anvil-label .hint{ color:var(--gold); font-weight:800; letter-spacing:.05em; }
+      .anvil{
+        min-height:74px; border:2px dashed #5d3410; border-radius:12px;
+        background:rgba(0,0,0,.3);
+        display:flex; align-items:center; justify-content:center; gap:6px; flex-wrap:wrap; padding:8px;
+      }
+      .anvil.filled{ border-style:solid; border-color:var(--flame); box-shadow:inset 0 0 24px rgba(255,106,0,.18); }
+      .anvil .placeholder{ color:var(--dim); font-size:14px; letter-spacing:.04em; text-align:center; padding:0 10px; }
+      .anvil.shake{ animation:shake .35s; }
+      @keyframes shake{ 0%,100%{transform:translateX(0);} 20%{transform:translateX(-8px);} 40%{transform:translateX(8px);} 60%{transform:translateX(-5px);} 80%{transform:translateX(5px);} }
+      .mini-tile{
+        width:46px; height:54px; border-radius:8px; border:1px solid var(--tile-edge);
+        background:linear-gradient(180deg, #3d2210, #241204); color:var(--ink);
+        font-size:24px; font-weight:900; display:flex; align-items:center; justify-content:center;
+        position:relative; padding:0;
+      }
+      .mini-tile small{ position:absolute; right:4px; bottom:2px; font-size:10px; color:var(--muted); font-weight:700; }
+      .mini-tile.golden{ background:linear-gradient(180deg, var(--gold2), var(--gold)); color:#2a1800; border-color:#fff0b3; box-shadow:0 0 14px rgba(255,194,51,.7); }
+      .mini-tile.golden small{ color:#7a5200; }
+      .mini-tile.wild{ background:linear-gradient(180deg, #c77dff, #7a1fd0); color:#fff; border-color:#e3b8ff; box-shadow:0 0 14px rgba(176,77,255,.7); }
+      .mini-tile.wild small{ color:#f0dcff; }
+
+      .msg{ min-height:24px; text-align:center; font-weight:700; font-size:15px; margin:8px 0 2px; color:var(--muted); }
+      .msg.good{ color:var(--good); } .msg.bad{ color:#ff7a5c; } .msg.goldmsg{ color:var(--gold); }
+
+      /* ---------- Rack ---------- */
+      .rack-label{ margin:8px 0 6px; font-size:11px; letter-spacing:.18em; color:var(--dim); text-transform:uppercase; }
+      .rack{ display:flex; gap:8px; justify-content:center; flex-wrap:wrap; }
+      .tile{
+        width:clamp(52px, 12.5vw, 66px); height:clamp(62px, 15vw, 78px);
+        border-radius:10px; border:2px solid var(--tile-edge);
+        background:linear-gradient(180deg, #40260f, #221203);
+        color:var(--ink); font-size:clamp(26px, 6vw, 34px); font-weight:900;
+        position:relative; padding:0;
+        box-shadow:0 4px 0 #120802, 0 8px 16px rgba(0,0,0,.45);
+        transition:transform .08s, box-shadow .08s, opacity .15s;
+      }
+      .tile small{ position:absolute; right:6px; bottom:4px; font-size:11px; color:var(--muted); font-weight:700; }
+      .tile:hover{ transform:translateY(-3px); }
+      .tile:active{ transform:translateY(1px); }
+      .tile.used{ opacity:.22; pointer-events:none; transform:scale(.94); }
+      .tile.golden{
+        background:linear-gradient(180deg, #ffeeb0, var(--gold) 55%, #e09c00);
+        color:#2a1800; border-color:#fff6cf;
+        box-shadow:0 4px 0 #7a5200, 0 0 20px rgba(255,194,51,.75);
+        animation:goldglow 1s ease-in-out infinite alternate;
+      }
+      .tile.golden small{ color:#7a5200; }
+      @keyframes goldglow{ from{ filter:brightness(1);} to{ filter:brightness(1.14);} }
+      .tile.wildtile{
+        background:linear-gradient(180deg, #d9a5ff, #8b2fe0 60%, #5e0fa8);
+        color:#fff; border-color:#eedcff;
+        box-shadow:0 4px 0 #3c0869, 0 0 20px rgba(176,77,255,.75);
+      }
+      .tile.wildtile small{ color:#f0dcff; }
+
+      /* ---------- Controls ---------- */
+      .controls{ display:flex; gap:8px; margin-top:14px; flex-wrap:wrap; }
+      .btn{
+        flex:1 1 auto; border-radius:10px; border:1px solid var(--line);
+        background:linear-gradient(180deg, #33200d, #1d0f03); color:var(--ink);
+        font-size:15px; font-weight:800; letter-spacing:.06em; padding:10px 12px; min-height:50px;
+      }
+      .btn:active{ transform:translateY(1px); }
+      .btn.forge{
+        flex:2 1 auto; color:#fff7e8; border-color:#ffb03a;
+        background:linear-gradient(180deg, #ff8a1e, #d64e00);
+        box-shadow:0 0 18px rgba(255,106,0,.45), 0 4px 0 #7a2d00;
+        font-size:17px;
+      }
+      .btn.forge:disabled{ opacity:.45; box-shadow:none; }
+      .btn.small{ flex:0 1 auto; font-size:13px; color:var(--muted); }
+      .combo-wrap{ margin-top:10px; }
+      .combo-line{ display:flex; justify-content:space-between; font-size:12px; color:var(--dim); letter-spacing:.08em; }
+      .combo-line b{ color:var(--flame); }
+      .combobar{ height:7px; border-radius:4px; background:#120802; border:1px solid #3c1f08; overflow:hidden; margin-top:4px; }
+      .combofill{ height:100%; width:0%; background:linear-gradient(90deg, var(--ember), var(--gold)); transition:width .1s linear; }
+
+      /* ---------- Word list ---------- */
+      .side h3{ margin:2px 0 8px; font-size:13px; letter-spacing:.16em; text-transform:uppercase; color:var(--muted); }
+      .bestword{ background:rgba(255,194,51,.08); border:1px solid #6b4a12; border-radius:10px; padding:9px 11px; margin-bottom:10px; }
+      .bestword .bw-k{ font-size:10px; letter-spacing:.16em; color:var(--dim); text-transform:uppercase; }
+      .bestword .bw-v{ font-size:20px; font-weight:900; color:var(--gold); letter-spacing:.05em; }
+      .bestword .bw-p{ font-size:12px; color:var(--muted); }
+      .wordlist{ list-style:none; margin:0; padding:0; max-height:342px; overflow:auto; display:flex; flex-direction:column; gap:6px; }
+      .wordlist li{
+        display:flex; justify-content:space-between; align-items:center; gap:8px;
+        background:rgba(0,0,0,.28); border:1px solid #3a2009; border-radius:8px; padding:7px 10px;
+        font-weight:700; letter-spacing:.05em;
+      }
+      .wordlist li .pts{ color:var(--gold); font-variant-numeric:tabular-nums; font-size:14px; }
+      .wordlist li .gemtag{ color:#2fd69a; font-size:11px; font-weight:900; }
+      .wordlist .empty{ color:var(--dim); font-weight:400; border-style:dashed; justify-content:center; }
+      .rules{ margin-top:12px; font-size:12.5px; color:var(--muted); line-height:1.65; }
+      .rules b{ color:var(--ink); }
+
+      /* ---------- Picker ---------- */
+      .picker{
+        display:none; margin-top:12px; border:1px solid #8b2fe0; border-radius:12px; padding:10px;
+        background:rgba(46,8,84,.35);
+      }
+      .picker.open{ display:block; }
+      .picker p{ margin:0 0 8px; font-size:13px; color:#e9d5ff; font-weight:700; text-align:center; }
+      .picker .grid{ display:grid; grid-template-columns:repeat(7, 1fr); gap:6px; }
+      .picker button{
+        border-radius:8px; border:1px solid #8b2fe0; background:#2a0a4a; color:#fff;
+        font-size:17px; font-weight:800; min-height:44px; padding:0;
+      }
+      .picker button:active{ background:#5e0fa8; }
+
+      /* ---------- Overlays ---------- */
+      .overlay{
+        position:fixed; inset:0; background:rgba(5,2,0,.82); backdrop-filter:blur(3px);
+        display:flex; align-items:center; justify-content:center; padding:16px; z-index:50;
+      }
+      .overlay.hidden{ display:none; }
+      .sheet{
+        width:min(560px, 100%); max-height:92vh; overflow:auto;
+        background:linear-gradient(180deg, #2a1607, #150a02);
+        border:1px solid var(--gold); border-radius:16px; padding:24px 22px;
+        box-shadow:0 0 40px rgba(255,138,30,.35);
+        text-align:center;
+      }
+      .sheet h2{
+        margin:0 0 4px; font-family:"Arial Black", Impact, sans-serif; letter-spacing:.05em;
+        font-size:clamp(28px, 6vw, 40px); color:var(--gold2);
+        text-shadow:0 0 16px rgba(255,138,30,.6);
+      }
+      .sheet .sub{ color:var(--muted); margin:0 0 14px; font-size:14px; line-height:1.6; }
+      .howto{ text-align:left; margin:0 auto 16px; max-width:440px; font-size:14px; line-height:1.75; color:var(--ink); }
+      .howto li{ margin-bottom:4px; }
+      .howto .g{ color:var(--gold); font-weight:800; }
+      .howto .p{ color:#d9a5ff; font-weight:800; }
+      .howto .gr{ color:#2fd69a; font-weight:800; }
+      .bigbtn{
+        border:none; border-radius:12px; padding:14px 34px; min-height:56px;
+        font-size:19px; font-weight:900; letter-spacing:.08em; color:#fff7e8;
+        background:linear-gradient(180deg, #ff8a1e, #d64e00);
+        box-shadow:0 0 22px rgba(255,106,0,.55), 0 5px 0 #7a2d00;
+      }
+      .bigbtn:active{ transform:translateY(2px); }
+      .results{ display:grid; grid-template-columns:1fr 1fr; gap:8px; margin:14px 0; }
+      .results .r{ background:rgba(0,0,0,.3); border:1px solid var(--line); border-radius:10px; padding:10px 6px; }
+      .results .r .k{ font-size:10px; letter-spacing:.16em; color:var(--dim); text-transform:uppercase; }
+      .results .r .v{ font-size:24px; font-weight:900; }
+      .results .r .v.gold{ color:var(--gold); }
+      .final-words{ text-align:left; margin:6px 0 16px; }
+      .final-words h4{ margin:0 0 6px; font-size:12px; letter-spacing:.16em; color:var(--muted); text-transform:uppercase; }
+      .final-words ol{ margin:0; padding-left:20px; font-size:14px; line-height:1.7; color:var(--ink); }
+      .final-words .pts{ color:var(--gold); font-weight:700; }
+
+      .float-score{
+        position:fixed; z-index:60; pointer-events:none;
+        font-size:26px; font-weight:900; color:var(--gold2);
+        text-shadow:0 0 12px rgba(255,138,30,.8), 0 2px 4px #000;
+        animation:floatup 1s ease-out forwards;
+      }
+      @keyframes floatup{ from{ opacity:1; transform:translateY(0) scale(1);} to{ opacity:0; transform:translateY(-64px) scale(1.15);} }
+      footer{ text-align:center; color:var(--dim); font-size:12px; margin-top:18px; letter-spacing:.05em; }
+      @media (prefers-reduced-motion: reduce){
+        .fire, .tile.golden, .stat .v.danger{ animation:none; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <header>
+        <h1 class="logo"><span class="fl">WORD</span> FORGE</h1>
+        <p class="tagline">Melt letters · Forge words · <b>Keep the fire alive</b></p>
+      </header>
+
+      <div class="hud">
+        <div class="stat"><div class="k">Time</div><div class="v hot" id="hudTime">2:00</div></div>
+        <div class="stat"><div class="k">Score</div><div class="v gold" id="hudScore">0</div></div>
+        <div class="stat"><div class="k">Combo</div><div class="v" id="hudCombo">×1.0</div></div>
+        <div class="stat"><div class="k">Gems ◆</div><div class="v" id="hudGems" style="color:#2fd69a;">0</div></div>
+      </div>
+
+      <div class="layout">
+        <div class="card">
+          <div class="furnace-head">
+            <span class="fname">🔥 Furnace Heat</span>
+            <span class="fstatus" id="heatStatus">WARM</span>
+            <span style="font-weight:900; font-variant-numeric:tabular-nums;" id="heatPct">30%</span>
+          </div>
+          <div class="firebox"><div class="fire" id="fire"></div><div class="coals"></div></div>
+          <div class="tempbar"><div class="tempfill" id="tempFill"></div></div>
+          <div class="tempmarks"><span>0° EMBERS</span><span class="m60">60° GOLD ×3</span><span class="m85">85° ★ WILDCARD</span><span>100°</span></div>
+          <div class="badges">
+            <span class="badge" id="badgeGold">GOLD TILE ×3 — locked</span>
+            <span class="badge" id="badgeWild">★ WILDCARD — locked</span>
+            <span class="badge" id="badgeGem">◆ 7+ LETTERS = GEM +150</span>
+          </div>
+
+          <div class="anvil-label"><span>⚒ On the anvil</span><span class="hint" id="anvilHint"></span></div>
+          <div class="anvil" id="anvil"><span class="placeholder">Tap letter tiles below — or just start typing.<br/>Words need 3+ letters.</span></div>
+          <div class="msg" id="msg">The furnace is lit. Forge your first word!</div>
+
+          <div class="rack-label">Your letter tiles</div>
+          <div class="rack" id="rack"></div>
+
+          <div class="picker" id="picker">
+            <p>★ Wildcard — choose any letter:</p>
+            <div class="grid" id="pickerGrid"></div>
+          </div>
+
+          <div class="controls">
+            <button class="btn forge" id="btnForge">⚒ FORGE IT</button>
+            <button class="btn" id="btnClear">Clear</button>
+            <button class="btn" id="btnShuffle">Shuffle</button>
+            <button class="btn small" id="btnScrap" title="Throw the whole rack back into the fire and draw 7 new letters. Costs 15 heat.">New rack −15°</button>
+          </div>
+          <div class="combo-wrap">
+            <div class="combo-line"><span>COMBO CHAIN — forge again before it cools!</span><span id="comboText">Streak 0 · <b>×1.0</b></span></div>
+            <div class="combobar"><div class="combofill" id="comboFill"></div></div>
+          </div>
+        </div>
+
+        <div class="card side">
+          <h3>Forged Words</h3>
+          <div class="bestword">
+            <div class="bw-k">★ Best word</div>
+            <div class="bw-v" id="bestWord">—</div>
+            <div class="bw-p" id="bestWordPts">No words forged yet</div>
+          </div>
+          <ul class="wordlist" id="wordList"><li class="empty">Your forged words land here.</li></ul>
+          <div class="rules">
+            <p><b>How the forge works</b></p>
+            <p>🔥 Every word you forge <b>heats the furnace</b> — longer words, more heat. Stop forging and it <b>cools down</b>.</p>
+            <p>At <b>60°</b> a tile turns <span style="color:var(--gold); font-weight:800;">GOLD</span> — its points count ×3. At <b>85°</b> a <span style="color:#d9a5ff; font-weight:800;">★ wildcard</span> appears — it can be any letter.</p>
+            <p>Forge fast to build your <b>combo multiplier</b> (up to ×4). Let the chain cool and it resets. A <b>7+ letter word</b> crystallizes a ◆ gem worth +150.</p>
+            <p>⏱ You have <b>120 seconds</b>. Click tiles or type. <b>Enter</b> = forge, <b>⌫</b> = remove, <b>Esc</b> = clear.</p>
+          </div>
+        </div>
+      </div>
+
+      <footer>WORD FORGE · a 120-second blacksmith word game · runs fully offline</footer>
+    </div>
+
+    <!-- START OVERLAY -->
+    <div class="overlay" id="startOverlay">
+      <div class="sheet">
+        <h2>WORD FORGE</h2>
+        <p class="sub">Not another word game. Here, words are fuel —<br/>and the fire is always dying.</p>
+        <ul class="howto">
+          <li>⚒ Spell words of <b>3+ letters</b> from your 7 tiles. Click or type.</li>
+          <li>🔥 Forging <b>heats the furnace</b>; idling lets it <b>cool</b>.</li>
+          <li><span class="g">60° heat → GOLD tile:</span> that letter scores ×3.</li>
+          <li><span class="p">85° heat → ★ WILDCARD:</span> becomes any letter you need.</li>
+          <li>⚡ Chain words quickly to raise your <b>combo up to ×4</b>.</li>
+          <li><span class="gr">7+ letter word → ◆ GEM:</span> +150 bonus points.</li>
+          <li>⏱ <b>120 seconds.</b> How hot can you keep it?</li>
+        </ul>
+        <button class="bigbtn" id="btnStart">LIGHT THE FORGE</button>
+      </div>
+    </div>
+
+    <!-- END OVERLAY -->
+    <div class="overlay hidden" id="endOverlay">
+      <div class="sheet">
+        <h2>THE FIRE DIES</h2>
+        <p class="sub" id="endLine">Time's up, smith. Here's what you forged.</p>
+        <div class="results">
+          <div class="r"><div class="k">Final Score</div><div class="v gold" id="rScore">0</div></div>
+          <div class="r"><div class="k">Words Forged</div><div class="v" id="rWords">0</div></div>
+          <div class="r"><div class="k">Gems ◆</div><div class="v" style="color:#2fd69a;" id="rGems">0</div></div>
+          <div class="r"><div class="k">Peak Heat</div><div class="v" style="color:var(--flame);" id="rHeat">0%</div></div>
+          <div class="r"><div class="k">Best Combo</div><div class="v" id="rCombo">×1.0</div></div>
+          <div class="r"><div class="k">Best Word</div><div class="v gold" id="rBest" style="font-size:19px;">—</div></div>
+        </div>
+        <div class="final-words" id="finalWords"></div>
+        <button class="bigbtn" id="btnAgain">FORGE AGAIN</button>
+      </div>
+    </div>
+
+    <script>
+    "use strict";
+    /* ================= DICTIONARY ================= */
+    var DICT = new Set(("act age ago aid aim air ale all and ant ape apt arc are arm art ash ask ate awe axe bad bag ban bar bat bay bed bee beg bet bid big bin bit bow box boy bud bug bun bus but buy cab can cap car cat cod cog cop cow coy cry cub cue cup cut dab dam day den dew did die dig dim dip dog dot dry due dug dye ear eat eel egg ego elk elm end era eve ewe eye fan far fat fed fee few fig fin fir fit fix flu fly foe fog for fox fry fun fur gag gal gap gas gel gem get gig gin got gum gun gut guy gym ham has hat hay hen her hey hid him hip his hit hog hop hot how hub hue hug hum hut ice ill ink inn ion its ivy jam jar jaw jet job jog jot joy jug jut keg key kid kin kit lab lad lag lap law lay led leg let lid lie lip lit log lot low mad man map mat may men met mid mix mob mom mop mud mug nap net new nil nip nod nor not now nut oak oar oat odd off oil old one opt orb ore our out owl own pad pal pan par pat paw pay pea peg pen pep per pet pew pie pig pin pit ply pod pop pot pow pro pry pub pun pup put rag ram ran rap rat raw ray red rib rid rig rim rip rob rod roe rot row rub rue rug rum run rut rye sad sag sal sap sat saw say sea see set sew sex she shy sic sin sip sir sis sit six ski sky sly sob sod son sop sow soy spa spy sty sub sue sum sun sup tab tad tag tan tap tar tea ten the tic tie tin tip toe ton too top tot tow toy try tub tug two use van vat vet via vow war was wax way web wed wet who why wig win wit wok won yak yam yap yaw yea yet yew yin you zip zoo " +
+    "able acid aged aide airy also area army atom aunt auto away axis baby back bake bald ball band bank bare bark barn base bash bask bath bats bawl beam bean bear beat beef been beer bell belt bend bent berg best bets bias bike bile bill bind bird bite blew blog blow blue blur boar boat body boil bold bolt bomb bond bone bong book boom boon boot bore born boss both bout bowl bulk bull bump bunk buoy burn bury bush busy butt buzz cafe cage cake calf call calm came camp cane cape card care carp cart case cash cask cast cats cave cell cent chap char chat chef chew chin chip chop cite city clad clam clan clap claw clay clip club clue coal coat code coil coin cold colt comb come cone cook cool cope copy cord core cork corn cost cozy crab crew crib crop crow cube cues cult curb cure curl cute cuts dabs dale dame damp dare dark darn dart dash data date dawn days daze dead deaf deal dean dear debt deck deed deem deep deer defy demo dent deny desk dial dice died diet digs dime dine ding dirt dish disk dive dock does dogs doll dome done doom door dose dots dove down doze drag draw drew drip drop drum dual duck duct dude duel dues duet dull duly dump dune dunk dusk dust duty each earn ears ease east easy eats echo edge edit eels eggs else emit ends epic eras Eric evil exam exit eyes face fact fade fail fair fake fame fans fare farm fast fate fear feat feed feel feet fell felt fern fest feud fife file fill film find fine fins fire firm fish fist fits five fizz flag flat flaw flea fled flee flex flip flit float flock flood floor flop flow flu flux foam foil fold folk fond font food fool foot ford fore fork form fort foul four fowl free fret frog from frost fuel full fume fund funk furl furs fury fuse fuss gain gala game gap gasp gate gave gaze gear gems gene genre gent germ gets gift gild gill girl give glad glam glow glue goal goat goes gold golf gone gong good gore gown grab gram gray grid grin grip grit grow grub guard guess guest guide gulf gull gulp gums guns guru gush gust guts guys hail hair half hall halo halt hand hang hard harm harp harsh hash haste hate hats haul have hawk haze head heal heap hear heat heel held hell helm help herb herd here hero hers hide high hike hill hint hips hire hiss hits hive hoard hobby hockey hold hole holy home hone hood hoof hook hoop hope horn hose host hour hove howl huge hull hump hung hunt hurl hurt hush husk huts hymn hype icon idea idle idol inch info ink inn inns into iron isle item ivory jazz jeans jerk jest jets join joke jolt josh journal joy judge juice jump June junk jury just keen keep kegs keys kick kids kill kiln kind king kiss kite knee knew knit knot know known labs lace lack lady laid lain lake lamb lame lamp land lane laps lard large lark lash last late laugh lava lawn laws lazy lead leaf leak lean leap learn lease leash least leave ledge leek leer left legs lend lens lent less lest lets liar libs lick lids lied lies life lift like limb lime limit limp line link lion lips list live load loaf loan lock loft log logo loin lone long look loom loop loose loot lord lore lose loss lost lots loud love low luck lull lump lung lure lush lust lute luxe lying lynch lyric made mage magic maid mail main make male mall malt mane many maps mare mark mars mash mask mass mast mate math mats maze meal mean meat medal meet melt memo men mend menu mere mesh mess metal meter mice mild mile milk mill mime mind mine mini mint minus mire mirror miss mist mite mitt mix moan mob mock mode mold mole mom monk mood moon moor moose mop more moss most moth move mow much mud mug mule muse mush music must mute myth nail name nap narc narrow nasty navy near neat neck need neon nerd nest nets never new news next nice nick niece night nine noble nod noise none noon nor norm nose note noun now nude null numb nurse nuts oak obey object ocean odd odds off offer often oil old olive omit once one ones onion only onto open opera oral orb orbit order ore organ other otter ouch ought ounce our out outer oval oven over owl own pace pack pact pad page paid pail pain pair pale palm pan pane panic pant paper par pare park part pass past pat path patio pats paw pay pea peak peanut pear peas peck peek peel peer peg pen people pep per pest pet pets phase phone photo piano pick pie piece pier pig pike pile pill pilot pin pine ping pink pins pint pipe pit pitch pity pivot pizza place plain plan plane planet plant plate play plea plot plow pluck plug plum plus pod poem poet point poke pole poll pond pool poor pop pope pore pork port pose post pot pour pout power praise pray prey price pride priest prime print prior prison privy prize pro probe prod profit prom prone proof prop prose proud prove prowl pry pub public puck puff pull pulp pulse pump pun punch pupil pure purge purse push put puzzle quack quad quail quake qualm quart quash quay queen query quest queue quick quid quiet quilt quit quiz quota quote race rack radio raid rail rain raise rake rally ram ramp ran ranch range rank rant rap rare rash rasp rate rats rave raw ray reach react read real realm reap rear rebel recall receipt recent reckon record red reed reef reel refer regime rein relax relay relic rely remain remark remedy remind remote remove rent repair repay repel reply report rest resume retail retain retire return reveal revenue review reward rhyme rib rice rich rid ride rig right rigid rim ring rinse riot ripe rise risk rival river road roam roar roast robe robin robust rock rocket rod role roll roof rook room root rope rose ross rosy rot rough round route rove row royal rub rude rug rule rum rumble rumor run rune rung rural rush rust ruth rye sack sad safe sag saga said sail saint sake salad sale salt same sand sane sang sank sap sash sat save saw say scale scan scar scare scene scent scheme school science scoop scope score scorn scout scowl scrap screw scrub sculpt sea seal seam search season seat second secret sect secure seed seek seem seep seer segment seize seldom select self sell send sense sent series serve set sets settle seven sever sew sex shade shaft shake shall shame shape share shark sharp shave shear shed sheep sheet shelf shell shift shin shine ship shirt shock shoe shop shore short shot should shout shove show shown shred shrewd shriek shrill shrimp shrine shrink shrub shrug shuffle shun shut shy sick side sigh sight sign silk sill silly silo silver simian simple sin since sing sink sir sis sit site six size skew ski skid skill skin skip slab slam slant slap slash slate slave slay sled sleek sleep sleet slice slick slide slight slim sling slink slip slit slog slot slow slug slum slung slur slut sly smack small smart smash smear smell smelt smile smirk smite smith smock smoke smooth snack snag snail snake snap snare snarl snatch sneak sneer sneeze snide sniff snip snipe snob snog snoop snore snort snout snow snub snug soak soap soar sob sober soccer sock sofa soft soggy soil solar sold sole solid solo solve some son song soon soot soph sore sort soul soup sour sow space spade span spare spark spasm spawn speak spear spec speed spell spend spent sphere spice spicy spill spin spine spiral spirit spit spite splash spleen split spoil spoke spoof spook spool spoon sport spot spout sprain sprawl spray spread sprig spring sprint sprout spruce spun spur spy squad squat squib squid stab stack staff stage stain stair stake stale stalk stall stamp stand star stare stark start stash state stay steady steak steal steam steel steep steer stem step stern stew stick stiff still sting stink stint stir stock stomp stone stood stool stoop stop store storm story stove straight strain strand strap straw stray streak stream street stress stretch stride strike string strip strive stroke stroll strong struck strut stub stuck student studio study stuff stump stun stunt style suave sub such suck sudden suffer sugar suggest suit sum sun sung sunk super supper supply support suppose supreme sure surf surge survey survive suspect sustain swab swagger swain swale swallow swam swamp swan swap swarm swat sway swear sweat sweep sweet swell swept swift swim swine swing swipe swirl switch swollen swoon swoop sword swore sworn swung symbol system table tack tactic tag tail taint take tale talent talk tall tame tan tank tap tape tar target tarnish tart task taste tatty taught taunt tax tea teach team tear tease tech ted teen teem teeth telegraph telephone telescope tell temper temple tempt ten tenant tend tense tent term test text than thank that thaw the theater theft their them theme then theory therapy there these they thick thief thigh thin thing think third this thorn thorough those though thought thousand thread threat three threw thrill thrive throat throne throng through throw thrust thud thug thumb thump thus tick ticket tide tid tidy tie tier tiger tight tile till tilt time timid tin tinge tint tiny tip tire tissue title toad toast today toe toffee tofu toil token told toll tomato tomb tome ton tone tongue tonight too took tool tooth top topic torch tore torn toss total touch tough tour tow toward towel tower town toy trace track trade trail train trait tramp trap trash travel tray tread treat tree trek trend trial tribe trick tried tries trig trim trio trip trod troll troop trot trouble trout troy truce truck true truly trump trunk trust truth try tub tube tuck tuft tug tuille tulip tumble tuna tune tunic tunnel turf turn turtle tutor twain tweak tweed tweet twice twig twin twine twirl twist two type typical ugly ultra unable uncle under undo undue unfair unfold unhappy uniform union unique unit unite unity unless unlike unlock until unto up upon upper upset urban urge us use used useful user usher usual utensil utter vacant vague vain valid valley value valve van vanish vapor variety various vary vase vast vat vault veal vector veil vein velvet vendor vent venture venue verb verdict verse version very vessel vest vet veto via vial vibe vice video view vigil village vine vintage vinyl viola violent violin virtual virus visa visible vision visit visual vital vivid vocal vogue voice void volcano volume vote vow vowel voyage wade wafer wage wagon waist wait wake walk wall walnut wand wander want war ward ware warm warn warp warrant wash wasp waste watch water wave wax way weak wealth weapon wear weave web wed wedge weed week weep weigh weird welcome weld well went were west wet whale what wheat wheel when where whey which whiff while whim whine whip whirl whisk whisper whistle white who whole whom whose why wide widow width wield wife wild will wilt win wince winch wind window wine wing wink winner winter wipe wire wisdom wise wish wisp with within without witness witty wives woeful wok woke wolf woman womb women won wonder wood wool word wore work world worm worn worry worse worship worst worth would wound woven wow wrap wrath wreck wrench wrest wriggle wring wrist write wrist wrong wrote wrought wrung yacht yak yam yard yarn yawn year yeast yell yellow yelp yen yes yet yield yoga yoke yolk yon you young your youth yowl yuan yucca yuck yummy yup zap zeal zero zest zigzag zinc zip zone zoom " +
+    "forge blaze ember flame anvil quench cinder golden copper bronze hammer tongs bellows charcoal furnace casting molten quartz crystal diamond emerald journey harvest thunder captain dolphin penguin rainbow sunset meadow castle dragon wizard planet rocket garden market winter summer spring autumn bridge temple candle mirror letter orange purple window bottle circle square triangle pocket basket velvet wonder travel forest valley desert jungle island harbor anchor saddle bridle helmet banner throne potion elixir scroll glyph sigil ashes steam vapor frost chill frozen glacier strike spark " +
+    "action active advice advise affair affect afford afraid agency agenda almost amount animal answer anyone appeal appear archer armour around arrest arrive artist aspect assert assess assign assist assume assure attach attack attain attend author avenue banana banner barber barely bargain barrel battle beacon beaver become before behalf behave behind belief belong beware beyond bishop bitter blanket blast blend bless blind blood bloom blossom board boast border borrow bottom bounce branch brave bread break breath breeze brick bride brief bright bring broad broken brood brook broom bubble bucket budget buffer bullet bundle burden burger burner butter button camera campus cancel cancer cannon canvas carbon career carpet carrot casual cattle century cereal certain charge charm chart chase cheese cherry chest chief choice choose church cinema circus citizen civil clash class clean clear clerk clever click client climate climb clinic clock close cloth cloud coach coast coffee collar collect college colony colour column combat comedy comfort command comment common company compare compete complex compose concept concern concert conduct confirm connect consent consist contact contain content contest context control convert corner correct costume cottage cotton council county couple course cousin cover crack craft crash crazy cream create credit creek crime crisis critic cross crowd crown cruel cruise crush culture curious current curtain curve cushion custom daily damage danger daring debate decade decide declare decline decorate decrease defeat defend define degree delay deliver demand density dental depart depend deposit depth deputy derive describe design desire despite detail detect develop device devote diagram dialogue diary differ digest dinner direct dirty discover discuss disease dismiss display distance distant diverse divide doctor dollar domain donate double doubt download dozen draft drain drama drawer dream dress drift drill drink driver drown eager eagle early earn earth echo economy editor educate effect effort either elbow elder elect elegant element elephant elite embark emerge emotion empire employ empty enable enemy energy enforce engage engine enjoy enlarge enough ensure enter entire entry envelope episode equal equation equip error escape essay estate estimate ethics evaluate evening event every exact example exceed except exchange excite excuse exercise exhibit exist exit expand expect expense expert explain explode explore export expose express extend extreme fabric factor factory faint faith false fame family famous fancy fare farm fashion fate father fault favour fear feather feature federal female fence festival fetch fever fiction field fierce fifth fight figure file film final finance finger finish firm fiscal fitness flag flat flavour flee fleet flesh flight float flock flood floor flour flow fluent fluid focus foil fold folk follow fool force foreign forget fork formal format former forth fortune forum forward fossil foster founder fraction frame freedom freeze frequent fresh friction friend frog front frost frown fruit fuel function funny furniture further future galaxy gallery garage garlic garment gate gather gauge gear gender gene general generous genius genre gentle genuine gesture ghost giant gift glad glance glare glass global glory glove govern grab grace grade grain grand grant grape graph grasp grass grave great green greet grid grief grin grip grit grocery ground group grow growth guard guess guest guide guilt guitar habit hail half hall handle happen happy harbour hardly harm hate haul hazard head heal health healthy hear heart heat heavy heel height hell hello helmet help herb hero hesitate hide highway hill hint hire history hobby hold hole holiday hollow holy home honest honour hook hope horizon horn horrible horse hospital host hotel hour house however huge human humour hunt hurry hurt husband icon idea ideal identify identity ignore illegal image imagine impact import impose improve incident include income increase indeed index indicate indoor industry infant infect influence inform ingredient initial injure inner innocent input insect inside insight insist inspect inspire install instance instant instead insult intact intake integer intend intense interact interest internal interpret interval interview intimate introduce invent invest invite involve iron island issue jacket january jazz jealous jeans jewel join joint joke journal judge juice jump junior jury justice keen kick kill kingdom kiss kitchen knee knife knock knowledge label labour ladder lake lamp landscape lane language large largely laser last late laugh launch laundry lawn lawsuit layer lazy leader leaf league lean learn least leather leave lecture legal legend leisure lemon lend length lens lesson level liability liberal library licence license life lift light limb limit line link lion liquid list listen little load loan lobby local locate lock logic lonely long look loose lord lose loss loud lovely lover lower luck luggage lunch lung luxury machine magazine magic mail main major male mall manage manner many march margin marine mark market marriage marry mask mass master match material matter maximum mayor meal mean measure meat mechanism media medical meet melt member memory mental mention menu mere merely merge merit mess metal method middle might mild mile military milk mill mind mine minimum minor minute miracle mirror mission mistake mode model modern modest modify moment money monitor month mood moon moral more morning mortgage most mother motion motor mount mouse mouth move movie multiple murder muscle museum music mutual myself mystery naked narrow nasty nation national native natural nature nearby nearly neat neck need negative negotiate neighbour neither nerve nest network neutral never newspaper next nice night noble nobody nod noise none noon normal north nose notable note nothing notice notion novel nuclear number numerous nurse object obligation observe obtain obvious occasion occupy occur ocean offence officer official often olympic once onion online only onto open opera opinion opponent opportunity oppose option order ordinary organ organic organize origin other otherwise ought outcome outer outfit outline output outside oven overall overcome owe owner pace pack package page pain paint pair palace pale palm panel panic paper parade parent park part participate particular partly partner party pass passage passenger passion past patch path patient pattern pause payment peace peak peer penalty pencil people pepper percent perfect perform perhaps period permanent permit person personal perspective persuade phase phenomenon philosophy phone photo phrase physical piano pick picture piece pile pilot pink pioneer pipe pitch place plain plan plane planet plant plastic plate platform player plea pleasant please pleasure plenty plot plus pocket poem poet point poke police policy political poll pollution pool poor popular population pore pork port pose position positive possess possibility post potato potential pound pour poverty powder power practical practice praise pray prayer precisely predict prefer pregnancy premise premium preparation prepare presence present preserve president press pressure pretend prevent previous price pride priest primary prime prince principal print prior priority prison private prize probably problem procedure proceed process produce profession professor profile profit program progress project promise promote prompt proof proper property proposal propose prospect protect proud prove provide psychology public publication publish publisher pull pulse pump punishment pupil purchase pure purpose pursue push puzzle qualify quality quarter queen question quick quietly quit quite quota quote racial radio rail rain raise range rank rapid rare rate rather ratio reach react ready real reality realm rear reason rebel recall receive recent recess recognize recommend record recover reduce refer reflect reform refuse region register regret regular regulate reinforce reject relate relation relative relax release relevant relief religion rely remain remember remind remote remove rent repair repeat replace reply report represent republic request require rescue research reservation resident resist resolution resort resource respect respond response rest restaurant restore restrict result resume retail retain retire return reveal revenue review revolution reward rich rifle rigid riot rise risk rival river road roar roast robe robin robust rock rocket role roll romantic roof room root rope rose rough roughly round route routine royal rub rude rug rule rumor rural rush rust sacred safe saga sail saint sake salad salary sale salt same sample sanction sand satisfaction sauce save saving scale scan scared scenario scene schedule scheme scholar school science scientific scientist scope score scratch screen script search season seat second secret secretary section sector secure security seed seek seem segment seize select self sell senate send senior sense sensitive sentence separate sequence series serious serve service session setting settle several severe shade shake shall shame shape share sharp shave shear shed sheep sheet shelf shelter shift shine ship shirt shock shoe shoot shop shore short shot should shoulder shout show shower shut sick side sigh sight sign signal silence silent silk silly silver similar simple simply since sing single sink sister situation size ski skill skin skirt sky slave sleep slice slide slight slim slip slope slow small smart smash smell smile smoke smooth snack snake snap snow social society sock soda sofa soft soil solar soldier solid solution solve some song soon sophisticated sorry sort soul sound soup source south southern space spare speak special species specific speech speed spell spend sphere spin spirit spiritual split sponsor spoon sport spot spouse spray spread spring square squeeze stability stable staff stage stain stair stake stale stall stamp stand standard star stare start state statement station status stay steady steal steam steel steep steer stem step stick still sting stir stock stomach stone stop store storm story straight strain strange strap strategy stream street strength stress stretch strict strike string strip stroke strong structure struggle student studio study stuff stupid style subject submit subsequent substance succeed such sudden suffer sufficient sugar suggest suit sum summary summer super supply support suppose supreme sure surface surgery surprise surround survey survive suspect sustain swap swear sweat sweep sweet swell swept swift swim swing switch symbol symptom system table tackle tactic tail take tale talent talk tall tank tape target task taste teach team tear technical technique technology teen telephone telescope tell temper temple temporary tenant tend tense tent term terrible territory terror test text thank theater theme theory therapy therefore thick thief thigh thin thing think third thorough those though thought thousand threat three throat through throw thrust thumb thursday tick ticket tide tie tight tile till timber time tiny tip tire tissue title toast tobacco today together toilet token told tomorrow tone tongue tonight took tool tooth topic toss total touch tough tour toward towel tower toy trace track trade tradition traffic trail train transfer transform translate transmit transport travel tray tread treasure treat treaty tree trend trial tribe trick trigger trim trio trip troop tropical trouble truck true truly trunk trust truth try tube tuck tuft tug tulip tumble tuna tune tunnel turf turn turtle tutor twice twig twin twine twirl twist type typical " +
+    "ability absence academy achieve acquire address advance against airport alcohol already ancient another anxiety anxious apology apparel because bedroom believe beneath benefit besides bicycle cabbage capture careful century chamber channel chapter charity chemist chicken chimney circuit citizen classic climate clothes comfort compare compete complex concept concert conduct confirm connect consent consist contact contain content contest context control convert correct costume cottage council country courage course cousin culture curtain cushion customs declare decline default defence defense deliver density dentist deposit descend design desktop develop diagram diamond digital dinner direct discuss disease display distant diverse doctor drawing dreamer economy elegant element emotion empire endless enemy energy enforce english enhance enlarge episode equal error escape essay evening example excite excuse exercise exhibit expense expert explain explore express factory faculty failure fantasy fashion feature federal feeling fiction fifteen fighter finally finance finding fireman fitness fixture foreign forever fortune forward founder freedom freezer friends gallery general genuine gesture giraffe glacier glitter glory gravity greater grocery healing healthy hearing heating history holiday horizon however hunting husband imagine improve include income initial install instant instead insult integer intense journey journal justice justify keeping kennel keyword kitchen kitten landing lantern largely laundry leather lecture leisure library license lobster morning network nothing officer picture pioneer plastic popular present problem process product project promise protein protest provide purpose quality quarter quickly reading reality receive regular release relief remains remote require reserve respect respond restore revenue scholar science section segment serious service several shelter similar society soldier station stomach subject success suggest support surface surgery survive teacher thunder traffic trouble uniform victory village vintage violent virtual visible weather welcome western whereas whether whisper whistle willing winner witness wonderful working writing written mountain zebra").split(/\s+/));
+
+    /* ================= LETTER DATA ================= */
+    var VALUES = {A:1,B:3,C:3,D:2,E:1,F:4,G:2,H:4,I:1,J:8,K:5,L:1,M:3,N:1,O:1,P:3,Q:10,R:1,S:1,T:1,U:1,V:4,W:4,X:8,Y:4,Z:10};
+    var BAG = "EEEEEEEEEEEEAAAAAAAAAIIIIIIIIOOOOOOOONNNNNNRRRRRRTTTTTTLLLLSSSSUUUUDDDDGGGBBCCMMPPFFHHVVWWYYKJXQZ";
+    var VOWELS = "AEIOU";
+    var SEEDS = ["FORGE","BLAZE","EMBER","FLAME","ANVIL","QUENCH","TEMPER","CINDER","SPARK","GOLDEN","SILVER","COPPER","BRONZE","HAMMER","TONGS","BELLOWS","CHARCOAL","FURNACE","CASTING","MOLTEN","STRIKE","QUARTZ","CRYSTAL","DIAMOND","EMERALD","JOURNEY","HARVEST","THUNDER","CAPTAIN","DOLPHIN","PENGUIN","RAINBOW","SUNSET","MEADOW","CASTLE","DRAGON","WIZARD","PLANET","ROCKET","GARDEN","MARKET","WINTER","SUMMER","SPRING","AUTUMN","BRIDGE","TEMPLE","CANDLE","MIRROR","LETTER","HAMMER","ORANGE","PURPLE","SILVER","WINDOW","BOTTLE","CIRCLE","SQUARE","TRIANGLE".slice(0,7),"POCKET","ROCKET","BASKET","VELVET","WONDER","TRAVEL","FOREST","RIVER","OCEAN","MOUNTAIN".slice(0,7),"VALLEY","DESERT","JUNGLE","ISLAND","HARBOR","ANCHOR","SADDLE","BRIDLE","CASTLE","TOWER","SHIELD","SWORD","ARROW","SPEAR","HELMET","BANNER","CROWN","THRONE","ROYAL","QUEST","MAGIC","SPELL","CHARM","POTION","ELIXIR","SCROLL","RUNE","GLYPH","SIGIL","EMBER","ASHES","SMOKE","STEAM","VAPOR","FROST","CHILL","FROZEN","GLACIER".slice(0,7)];
+
+    /* ================= STATE ================= */
+    var S = null;
+    function freshState(){
+      return {
+        playing:false, timeLeft:120, temp:30, score:0,
+        rack:[], current:[], wildAvailable:false, wildInCurrent:false,
+        streak:0, lastForgeAt:0, gems:0,
+        words:[], bestWord:null, bestPts:0,
+        maxMult:1, peakHeat:30, tileSeq:0
+      };
+    }
+
+    /* ================= DOM ================= */
+    function $(id){ return document.getElementById(id); }
+    var el = {
+      time:$("hudTime"), score:$("hudScore"), combo:$("hudCombo"), gems:$("hudGems"),
+      heatStatus:$("heatStatus"), heatPct:$("heatPct"), tempFill:$("tempFill"), fire:$("fire"),
+      badgeGold:$("badgeGold"), badgeWild:$("badgeWild"),
+      anvil:$("anvil"), anvilHint:$("anvilHint"), msg:$("msg"),
+      rack:$("rack"), picker:$("picker"), pickerGrid:$("pickerGrid"),
+      wordList:$("wordList"), bestWord:$("bestWord"), bestWordPts:$("bestWordPts"),
+      comboText:$("comboText"), comboFill:$("comboFill"),
+      btnForge:$("btnForge")
+    };
+
+    /* ================= AUDIO (tiny synth, optional) ================= */
+    var AC = null;
+    function beep(freq, dur, type, vol, when){
+      try{
+        if(!AC) return;
+        var t = AC.currentTime + (when||0);
+        var o = AC.createOscillator(), g = AC.createGain();
+        o.type = type||"triangle"; o.frequency.value = freq;
+        g.gain.setValueAtTime(vol||0.06, t);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+        o.connect(g); g.connect(AC.destination);
+        o.start(t); o.stop(t + dur);
+      }catch(e){}
+    }
+    function sndForge(gem){
+      beep(392, .12, "triangle", .07, 0); beep(587, .14, "triangle", .07, .07);
+      if(gem){ beep(784,.16,"sine",.08,.15); beep(1046,.22,"sine",.08,.23); }
+    }
+    function sndError(){ beep(140, .18, "sawtooth", .05, 0); }
+    function sndClick(){ beep(660, .05, "square", .03, 0); }
+
+    /* ================= LETTER / RACK LOGIC ================= */
+    function randLetter(){ return BAG[Math.floor(Math.random()*BAG.length)]; }
+    function randVowel(){ return VOWELS[Math.floor(Math.random()*VOWELS.length)]; }
+    function makeTile(letter){
+      return { id: ++S.tileSeq, letter: letter, golden:false };
+    }
+    function shuffleArr(a){
+      for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t; }
+      return a;
+    }
+    function buildRackFromSeed(){
+      var seed = SEEDS[Math.floor(Math.random()*SEEDS.length)];
+      var letters = seed.split("");
+      while(letters.length < 7) letters.push(randLetter());
+      letters = letters.slice(0,7);
+      // guarantee at least 2 vowels
+      var v = letters.filter(function(c){ return VOWELS.indexOf(c)>=0; }).length;
+      var guard = 0;
+      while(v < 2 && guard++ < 20){
+        var idx = Math.floor(Math.random()*letters.length);
+        if(VOWELS.indexOf(letters[idx])<0){ letters[idx]=randVowel(); v++; }
+      }
+      return shuffleArr(letters).map(makeTile);
+    }
+    function fixVowels(){
+      var v = S.rack.filter(function(t){ return VOWELS.indexOf(t.letter)>=0; }).length;
+      var guard = 0;
+      while(v < 2 && guard++ < 20){
+        var cand = S.rack.filter(function(t){ return VOWELS.indexOf(t.letter)<0 && !isUsed(t.id); });
+        if(!cand.length) break;
+        cand[Math.floor(Math.random()*cand.length)].letter = randVowel();
+        v++;
+      }
+    }
+    function isUsed(tileId){
+      return S.current.some(function(e){ return e.kind==="rack" && e.tileId===tileId; });
+    }
+    function refreshSpecials(){
+      if(!S) return;
+      // Golden tile
+      var hasGolden = S.rack.some(function(t){ return t.golden; });
+      if(S.temp >= 60){
+        if(!hasGolden && S.rack.length){
+          S.rack[Math.floor(Math.random()*S.rack.length)].golden = true;
+        }
+      } else if(hasGolden){
+        S.rack.forEach(function(t){ t.golden = false; });
+      }
+      // Wildcard
+      if(S.temp >= 85){ S.wildAvailable = true; }
+      else if(!S.wildInCurrent){ S.wildAvailable = false; }
+    }
+
+    /* ================= CURRENT WORD ================= */
+    function currentWord(){
+      return S.current.map(function(e){
+        if(e.kind==="rack"){
+          var t = S.rack.find(function(x){ return x.id===e.tileId; });
+          return t ? t.letter : "";
+        }
+        return e.letter;
+      }).join("");
+    }
+    function addRackTile(tileId){
+      if(!S.playing || isUsed(tileId)) return;
+      S.current.push({kind:"rack", tileId:tileId});
+      sndClick(); render();
+    }
+    function addLetterByKey(letter){
+      if(!S.playing) return;
+      var t = S.rack.find(function(x){ return x.letter===letter && !isUsed(x.id); });
+      if(t){ S.current.push({kind:"rack", tileId:t.id}); sndClick(); render(); return; }
+      if(S.wildAvailable && !S.wildInCurrent){
+        S.current.push({kind:"wild", letter:letter});
+        S.wildInCurrent = true; sndClick(); render(); return;
+      }
+      setMsg("No “"+letter+"” tile left in the rack.", "bad");
+    }
+    function addWildLetter(letter){
+      if(S.wildInCurrent) return;
+      S.current.push({kind:"wild", letter:letter});
+      S.wildInCurrent = true;
+      closePicker(); sndClick(); render();
+    }
+    function removeEntry(idx){
+      var e = S.current[idx];
+      if(!e) return;
+      if(e.kind==="wild"){ S.wildInCurrent = false; }
+      S.current.splice(idx,1);
+      render();
+    }
+    function backspace(){
+      if(!S.current.length) return;
+      removeEntry(S.current.length-1);
+    }
+    function clearCurrent(){
+      S.current = []; S.wildInCurrent = false; closePicker(); render();
+    }
+
+    /* ================= FORGING ================= */
+    function comboMult(){ return Math.min(1 + Math.max(0, S.streak-1)*0.5, 4); }
+    function forge(){
+      if(!S.playing) return;
+      var word = currentWord();
+      if(word.length < 3){ setMsg("Words need at least 3 letters.", "bad"); shake(); return; }
+      if(!DICT.has(word.toLowerCase())){
+        S.temp = Math.max(0, S.temp - 6);
+        setMsg("“"+word+"” isn't a real word. The furnace sputters… −6°", "bad");
+        shake(); sndError(); refreshSpecials(); render(); return;
+      }
+      // combo streak
+      var now = Date.now();
+      if(S.lastForgeAt && now - S.lastForgeAt <= 9000){ S.streak++; } else { S.streak = 1; }
+      S.lastForgeAt = now;
+      var mult = comboMult();
+      S.maxMult = Math.max(S.maxMult, mult);
+
+      // letter points
+      var letterSum = 0;
+      S.current.forEach(function(e){
+        if(e.kind==="rack"){
+          var t = S.rack.find(function(x){ return x.id===e.tileId; });
+          var v = VALUES[t.letter] || 1;
+          if(t.golden) v *= 3;
+          letterSum += v;
+        } else {
+          letterSum += VALUES[e.letter] || 1;
+        }
+      });
+      var lenBonus = [0,0,0,0,10,25,45,70,100][Math.min(word.length,8)] || 0;
+      var moltenBonus = S.temp >= 85;
+      var subtotal = letterSum + lenBonus;
+      if(moltenBonus) subtotal = Math.round(subtotal * 1.25);
+      var pts = Math.round(subtotal * mult);
+      var isGem = word.length >= 7;
+      if(isGem){ pts += 150; S.gems++; }
+
+      S.score += pts;
+      S.words.unshift({word:word, pts:pts, gem:isGem});
+      if(pts > S.bestPts){ S.bestPts = pts; S.bestWord = word; }
+
+      // heat gain
+      var gain = 6 + word.length*5 + (isGem ? 5 : 0);
+      S.temp = Math.min(100, S.temp + gain);
+      S.peakHeat = Math.max(S.peakHeat, S.temp);
+
+      // consume tiles -> draw replacements
+      var usedIds = S.current.filter(function(e){ return e.kind==="rack"; }).map(function(e){ return e.tileId; });
+      var wildWasUsed = S.wildInCurrent;
+      S.rack = S.rack.map(function(t){
+        return usedIds.indexOf(t.id) >= 0 ? makeTile(randLetter()) : t;
+      });
+      S.current = []; S.wildInCurrent = false;
+      if(wildWasUsed) S.wildAvailable = false;
+      fixVowels();
+      refreshSpecials();
+
+      sndForge(isGem);
+      var note = isGem ? " ◆ GEM CRYSTALLIZED +150!" : (moltenBonus ? " (Molten bonus ×1.25!)" : "");
+      setMsg("⚒ FORGED “"+word+"” — +"+pts+" pts · +"+gain+"° heat"+note, isGem ? "goldmsg" : "good");
+      floatScore("+"+pts, isGem);
+      render();
+    }
+    function shake(){
+      el.anvil.classList.remove("shake"); void el.anvil.offsetWidth; el.anvil.classList.add("shake");
+    }
+    function floatScore(txt, big){
+      var r = el.anvil.getBoundingClientRect();
+      var s = document.createElement("div");
+      s.className = "float-score"; s.textContent = txt;
+      if(big) s.style.color = "#9df5d8";
+      s.style.left = (r.left + r.width/2 - 30) + "px";
+      s.style.top = (r.top - 6) + "px";
+      document.body.appendChild(s);
+      setTimeout(function(){ s.remove(); }, 1000);
+    }
+    function setMsg(txt, cls){
+      el.msg.textContent = txt;
+      el.msg.className = "msg" + (cls ? " "+cls : "");
+    }
+
+    /* ================= PICKER ================= */
+    function openPicker(){ el.picker.classList.add("open"); }
+    function closePicker(){ el.picker.classList.remove("open"); }
+    (function buildPicker(){
+      "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("").forEach(function(ch){
+        var b = document.createElement("button");
+        b.type = "button"; b.textContent = ch;
+        b.addEventListener("click", function(){ addWildLetter(ch); });
+        el.pickerGrid.appendChild(b);
+      });
+    })();
+
+    /* ================= RENDER ================= */
+    function heatInfo(){
+      var t = S.temp;
+      if(t >= 85) return {label:"MOLTEN", cls:"molten"};
+      if(t >= 60) return {label:"BLAZING", cls:""};
+      if(t >= 40) return {label:"HOT", cls:""};
+      if(t >= 20) return {label:"WARM", cls:""};
+      return {label:"DYING EMBERS", cls:""};
+    }
+    function render(){
+      if(!S) return;
+      // HUD
+      var tl = Math.max(0, Math.ceil(S.timeLeft));
+      el.time.textContent = Math.floor(tl/60) + ":" + ("0"+(tl%60)).slice(-2);
+      el.time.className = "v" + (S.timeLeft <= 15 && S.playing ? " danger" : " hot");
+      el.score.textContent = S.score.toLocaleString();
+      var m = comboMult();
+      el.combo.textContent = "×" + m.toFixed(1);
+      el.combo.style.color = S.streak >= 3 ? "var(--gold)" : "";
+      el.gems.textContent = S.gems;
+      // Furnace
+      var hi = heatInfo();
+      el.heatStatus.textContent = hi.label;
+      el.heatStatus.className = "fstatus" + (hi.cls ? " "+hi.cls : "");
+      el.heatPct.textContent = Math.round(S.temp) + "%";
+      el.tempFill.style.width = S.temp + "%";
+      el.fire.style.opacity = (0.18 + S.temp/100*0.82).toFixed(2);
+      el.fire.style.transform = "scaleY(" + (0.45 + S.temp/100*0.6).toFixed(2) + ")";
+      // Badges
+      var goldOn = S.temp >= 60, wildOn = S.wildAvailable || S.temp >= 85;
+      el.badgeGold.className = "badge" + (goldOn ? " on-gold" : "");
+      el.badgeGold.textContent = goldOn ? "GOLD TILE ×3 — ACTIVE" : "GOLD TILE ×3 — at 60°";
+      el.badgeWild.className = "badge" + (wildOn ? " on-wild" : "");
+      el.badgeWild.textContent = wildOn ? "★ WILDCARD — ACTIVE" : "★ WILDCARD — at 85°";
+      // Anvil
+      el.anvil.innerHTML = "";
+      if(!S.current.length){
+        el.anvil.classList.remove("filled");
+        var ph = document.createElement("span");
+        ph.className = "placeholder";
+        ph.innerHTML = "Tap letter tiles below — or just start typing.<br/>Words need 3+ letters.";
+        el.anvil.appendChild(ph);
+        el.anvilHint.textContent = "";
+      } else {
+        el.anvil.classList.add("filled");
+        S.current.forEach(function(e, idx){
+          var b = document.createElement("button");
+          b.type = "button";
+          if(e.kind==="rack"){
+            var t = S.rack.find(function(x){ return x.id===e.tileId; });
+            b.className = "mini-tile" + (t && t.golden ? " golden" : "");
+            b.innerHTML = (t ? t.letter : "?") + "<small>" + (t ? (VALUES[t.letter]*(t.golden?3:1)) : "") + "</small>";
+          } else {
+            b.className = "mini-tile wild";
+            b.innerHTML = e.letter + "<small>★</small>";
+          }
+          b.title = "Remove";
+          b.addEventListener("click", function(){ removeEntry(idx); });
+          el.anvil.appendChild(b);
+        });
+        var w = currentWord();
+        el.anvilHint.textContent = w.length >= 7 ? "◆ GEM WORD!" : (w.length >= 3 ? w.length + " letters — ready!" : w.length + " / 3 letters");
+        el.anvilHint.style.color = w.length >= 7 ? "#2fd69a" : "";
+      }
+      el.btnForge.disabled = !S.playing || S.current.length < 3;
+      // Rack
+      el.rack.innerHTML = "";
+      S.rack.forEach(function(t){
+        var b = document.createElement("button");
+        b.type = "button";
+        b.className = "tile" + (t.golden ? " golden" : "") + (isUsed(t.id) ? " used" : "");
+        b.innerHTML = t.letter + "<small>" + (VALUES[t.letter]||1) + (t.golden ? " ×3" : "") + "</small>";
+        b.addEventListener("click", function(){ addRackTile(t.id); });
+        el.rack.appendChild(b);
+      });
+      if(S.wildAvailable){
+        var wb = document.createElement("button");
+        wb.type = "button";
+        wb.className = "tile wildtile" + (S.wildInCurrent ? " used" : "");
+        wb.innerHTML = "★<small>ANY</small>";
+        wb.title = "Wildcard — pick any letter";
+        wb.addEventListener("click", function(){ if(!S.wildInCurrent) openPicker(); });
+        el.rack.appendChild(wb);
+      }
+      // Combo bar
+      el.comboText.innerHTML = "Streak " + S.streak + " · <b>×" + m.toFixed(1) + "</b>";
+      // Word list
+      if(S.words.length){
+        el.wordList.innerHTML = "";
+        S.words.forEach(function(w){
+          var li = document.createElement("li");
+          li.innerHTML = "<span>" + w.word + (w.gem ? " <span class='gemtag'>◆ GEM</span>" : "") + "</span><span class='pts'>+" + w.pts + "</span>";
+          el.wordList.appendChild(li);
+        });
+        el.bestWord.textContent = S.bestWord || "—";
+        el.bestWordPts.textContent = S.bestWord ? ("+" + S.bestPts + " pts · " + S.bestWord.length + " letters") : "No words forged yet";
+      } else {
+        el.wordList.innerHTML = "<li class='empty'>Your forged words land here.</li>";
+        el.bestWord.textContent = "—";
+        el.bestWordPts.textContent = "No words forged yet";
+      }
+      lastSpecialSig = specialSig();
+    }
+
+    /* Lightweight per-tick paint: updates only the always-moving bits
+       (clock, heat, combo) so rack tiles are NOT rebuilt 10x/sec —
+       rebuilding them mid-tap can swallow a player's click. */
+    var lastSpecialSig = "";
+    function specialSig(){
+      var g = null;
+      for(var i=0;i<S.rack.length;i++){ if(S.rack[i].golden){ g = S.rack[i].id; break; } }
+      return (g || "-") + "|" + S.wildAvailable + "|" + S.streak;
+    }
+    function renderDynamic(){
+      var tl = Math.max(0, Math.ceil(S.timeLeft));
+      el.time.textContent = Math.floor(tl/60) + ":" + ("0"+(tl%60)).slice(-2);
+      el.time.className = "v" + (S.timeLeft <= 15 && S.playing ? " danger" : " hot");
+      var hi = heatInfo();
+      el.heatStatus.textContent = hi.label;
+      el.heatStatus.className = "fstatus" + (hi.cls ? " "+hi.cls : "");
+      el.heatPct.textContent = Math.round(S.temp) + "%";
+      el.tempFill.style.width = S.temp + "%";
+      el.fire.style.opacity = (0.18 + S.temp/100*0.82).toFixed(2);
+      el.fire.style.transform = "scaleY(" + (0.45 + S.temp/100*0.6).toFixed(2) + ")";
+      var goldOn = S.temp >= 60, wildOn = S.wildAvailable || S.temp >= 85;
+      el.badgeGold.className = "badge" + (goldOn ? " on-gold" : "");
+      el.badgeGold.textContent = goldOn ? "GOLD TILE ×3 — ACTIVE" : "GOLD TILE ×3 — at 60°";
+      el.badgeWild.className = "badge" + (wildOn ? " on-wild" : "");
+      el.badgeWild.textContent = wildOn ? "★ WILDCARD — ACTIVE" : "★ WILDCARD — at 85°";
+      var m = comboMult();
+      el.combo.textContent = "×" + m.toFixed(1);
+      el.combo.style.color = S.streak >= 3 ? "var(--gold)" : "";
+      el.comboText.innerHTML = "Streak " + S.streak + " · <b>×" + m.toFixed(1) + "</b>";
+    }
+
+    /* ================= GAME LOOP ================= */
+    var loopId = null;
+    function tick(){
+      if(!S || !S.playing) return;
+      S.timeLeft -= 0.1;
+      // cooling: hotter furnaces bleed heat faster
+      S.temp = Math.max(0, S.temp - (0.14 + S.temp*0.0012));
+      // combo window
+      var streakReset = false;
+      if(S.streak > 0 && S.lastForgeAt){
+        var remain = 9000 - (Date.now() - S.lastForgeAt);
+        el.comboFill.style.width = Math.max(0, remain/9000*100) + "%";
+        if(remain <= 0){
+          if(S.streak >= 2) setMsg("The combo chain cooled and snapped. Start a new one!", "bad");
+          S.streak = 0; S.lastForgeAt = 0; streakReset = true;
+          el.comboFill.style.width = "0%";
+        }
+      } else {
+        el.comboFill.style.width = "0%";
+      }
+      refreshSpecials();
+      if(S.timeLeft <= 0){ S.timeLeft = 0; endGame(); return; }
+      // Full re-render only when specials/streak actually changed;
+      // otherwise just the light dynamic paint (keeps tiles clickable).
+      if(streakReset || specialSig() !== lastSpecialSig){ render(); }
+      else { renderDynamic(); }
+    }
+    function startGame(){
+      try{ if(!AC) AC = new (window.AudioContext||window.webkitAudioContext)(); if(AC.state==="suspended") AC.resume(); }catch(e){}
+      S = freshState();
+      S.playing = true;
+      S.rack = buildRackFromSeed();
+      refreshSpecials();
+      $("startOverlay").classList.add("hidden");
+      $("endOverlay").classList.add("hidden");
+      setMsg("The furnace is lit. Forge your first word!", "");
+      el.comboFill.style.width = "0%";
+      render();
+      if(loopId) clearInterval(loopId);
+      loopId = setInterval(tick, 100);
+    }
+    function endGame(){
+      S.playing = false;
+      if(loopId) clearInterval(loopId);
+      sndForge(S.gems > 0);
+      $("rScore").textContent = S.score.toLocaleString();
+      $("rWords").textContent = String(S.words.length);
+      $("rGems").textContent = String(S.gems);
+      $("rHeat").textContent = Math.round(S.peakHeat) + "%";
+      $("rCombo").textContent = "×" + S.maxMult.toFixed(1);
+      $("rBest").textContent = S.bestWord ? (S.bestWord + " · +" + S.bestPts) : "—";
+      var line = "Time's up, smith. Here's what you forged.";
+      if(S.score >= 3000) line = "Legendary smithing! The guild is talking about you.";
+      else if(S.score >= 1800) line = "Masterful work — the furnace barely had time to breathe.";
+      else if(S.score >= 900) line = "Solid smithing. The coals respect you.";
+      else if(S.words.length === 0) line = "No words forged… the letters stayed cold this time.";
+      $("endLine").textContent = line;
+      var fw = $("finalWords");
+      if(S.words.length){
+        var sorted = S.words.slice().sort(function(a,b){ return b.pts - a.pts; }).slice(0, 10);
+        fw.innerHTML = "<h4>Your finest work</h4><ol>" + sorted.map(function(w){
+          return "<li>" + w.word + (w.gem ? " ◆" : "") + " — <span class='pts'>+" + w.pts + "</span></li>";
+        }).join("") + "</ol>";
+      } else { fw.innerHTML = ""; }
+      $("endOverlay").classList.remove("hidden");
+      render();
+    }
+
+    /* ================= EVENTS ================= */
+    $("btnStart").addEventListener("click", startGame);
+    $("btnAgain").addEventListener("click", startGame);
+    el.btnForge.addEventListener("click", forge);
+    $("btnClear").addEventListener("click", function(){ if(S && S.playing){ clearCurrent(); } });
+    $("btnShuffle").addEventListener("click", function(){
+      if(!S || !S.playing) return;
+      S.rack = shuffleArr(S.rack.slice()); sndClick(); render();
+    });
+    $("btnScrap").addEventListener("click", function(){
+      if(!S || !S.playing) return;
+      if(S.temp < 15){ setMsg("Not enough heat to melt the rack down (needs 15°).", "bad"); return; }
+      S.temp -= 15;
+      S.current = []; S.wildInCurrent = false;
+      S.rack = buildRackFromSeed();
+      refreshSpecials();
+      setMsg("Rack melted down. Fresh letters drawn — that cost 15° of heat.", "");
+      sndClick(); render();
+    });
+    document.addEventListener("keydown", function(ev){
+      if(!S || !S.playing) return;
+      if(ev.metaKey || ev.ctrlKey || ev.altKey) return;
+      var k = ev.key;
+      if(k === "Enter"){ ev.preventDefault(); forge(); }
+      else if(k === "Backspace"){ ev.preventDefault(); backspace(); }
+      else if(k === "Escape"){ clearCurrent(); }
+      else if(/^[a-zA-Z]$/.test(k)){ addLetterByKey(k.toUpperCase()); }
+    });
+
+    /* initial paint (behind start overlay) */
+    S = freshState();
+    S.rack = buildRackFromSeed();
+    refreshSpecials();
+    render();
+    </script>
+  </body>
+</html>
