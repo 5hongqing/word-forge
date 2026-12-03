@@ -1,6 +1,8 @@
 # WORD FORGE
 
-[![make.fun](https://img.shields.io/badge/make.fun-bounty-orange)](https://make.fun)
+[![make.fun bounty](https://make.fun/badge/u-janzen-madsen-2-build-a-word-game-people-want-to-1f4a2f01.svg)](https://make.fun/bounty/u-janzen-madsen-2-build-a-word-game-people-want-to-1f4a2f01)
+[![rank](https://make.fun/badge/u-janzen-madsen-2-build-a-word-game-people-want-to-1f4a2f01/5hongqing/word-forge/rank.svg)](https://make.fun/bounty/u-janzen-madsen-2-build-a-word-game-people-want-to-1f4a2f01)
+[![reward](https://make.fun/badge/u-janzen-madsen-2-build-a-word-game-people-want-to-1f4a2f01/5hongqing/word-forge/reward.svg)](https://make.fun/bounty/u-janzen-madsen-2-build-a-word-game-people-want-to-1f4a2f01)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Play](https://img.shields.io/badge/play-online-green)](https://muse.ai/s/wen-zi-you-xi-ez6xh9nxn6sxi0/8c_jAQEfFFEKbZuz_fkjn_rxKI2dxsWoYMuodQLZdfQ)
 
